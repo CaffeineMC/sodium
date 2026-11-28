@@ -23,6 +23,12 @@ provides = ["indium"]
 [modproperties.sodium]
 "fabric-renderer-api-v1:contains_renderer" = true
 
+[[mixins]]
+config = "sodium-common.mixins.json"
+
+[[mixins]]
+config = "sodium-neoforge.mixins.json"
+
 [[dependencies.sodium]]
 modId = "minecraft"
 type = "required"
@@ -45,8 +51,35 @@ versionRange = "[0.0.1,)"
 ordering = "NONE"
 side = "CLIENT"
 
-[[mixins]]
-config = "sodium-common.mixins.json"
+# To also make "1.2.3+build" broken even if it's considered newer than "1.2.3" we use exclusive bound on the version following the broken one
+[[dependencies.sodium]]
+modId = "iris"
+type = "incompatible"
+reason = "This version of Iris is incompatible with this version of Sodium. Please update Iris."
+versionRange = "(,1.8.13)"
+ordering = "NONE"
+side = "CLIENT"
 
-[[mixins]]
-config = "sodium-neoforge.mixins.json"
+[[dependencies.sodium]]
+modId = "iceberg"
+type = "incompatible"
+reason = "This version of Iceberg is incompatible with this version of Sodium. Please update Iceberg."
+versionRange = "(,1.3.3)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.sodium]]
+modId = "veil"
+type = "incompatible"
+reason = "This version of Veil is incompatible with this version of Sodium. Please update Veil and/or the mod that includes it, such as Sable or Create Aeronautics."
+versionRange = "(,4.3.3)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.sodium]]
+modId = "simplebedrockmodel"
+type = "incompatible"
+reason = "This version of simplebedrockmodel is incompatible with this version of Sodium. Please update simplebedrockmodel."
+versionRange = "(,2.6.4)"
+ordering = "NONE"
+side = "CLIENT"
