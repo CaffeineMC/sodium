@@ -24,6 +24,7 @@
     "core.model.colors.BlockColorsMixin",
     "core.render.BlockEntityTypeMixin",
     "core.render.TextureAtlasMixin",
+    "core.render.texture.StitcherMixin",
     "core.render.VertexFormatMixin",
     "core.render.frustum.CameraMixin",
     "core.render.frustum.FrustumMixin",
