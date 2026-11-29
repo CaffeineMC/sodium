@@ -1,31 +1,28 @@
 package net.caffeinemc.mods.sodium.client.render.chunk;
 
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.UniformType;
-import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexType;
-import net.caffeinemc.mods.sodium.client.util.FogParameters;
 import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.resources.Identifier;
-
-import java.util.*;
-
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 
 public abstract class ShaderChunkRenderer implements ChunkRenderer {
     private static final Map<TerrainRenderPass, RenderPipeline> programs = new Object2ObjectOpenHashMap<>();
     private static final Map<TerrainRenderPass, OitPipelineSet> oitPrograms = new Object2ObjectOpenHashMap<>();
+    private static ShaderCompilationParameters lastCompilationParameters = null;
+
     public static final BindGroupLayout BIND_GROUP = BindGroupLayout.builder()
             .withUniform("u_BlockTex", UniformType.COMBINED_IMAGE_SAMPLER)
             .withUniform("u_Globals", UniformType.UNIFORM_BUFFER)
@@ -44,12 +41,21 @@ public abstract class ShaderChunkRenderer implements ChunkRenderer {
         this.vertexFormat = vertexType.getVertexFormat();
     }
 
-    protected RenderPipeline compileProgram(TerrainRenderPass pass, @Nullable OitStage stage) {
+    protected record ShaderCompilationParameters(boolean useSphericalFog) {
+    }
+
+    protected RenderPipeline compileProgram(TerrainRenderPass pass, @Nullable OitStage stage, ShaderCompilationParameters parameters) {
+        if (!parameters.equals(lastCompilationParameters)) {
+            programs.clear();
+            oitPrograms.clear();
+            lastCompilationParameters = parameters;
+        }
+
         if (stage == null) {
             RenderPipeline program = programs.get(pass);
 
             if (program == null) {
-                programs.put(pass, program = this.createShader("blocks/block_layer_opaque", pass));
+                programs.put(pass, program = this.createShader(pass, parameters));
             }
 
             return program;
@@ -57,15 +63,15 @@ public abstract class ShaderChunkRenderer implements ChunkRenderer {
             OitPipelineSet program = oitPrograms.get(pass);
 
             if (program == null) {
-                oitPrograms.put(pass, program = this.createOITShader("blocks/block_layer_opaque", pass, stage));
+                oitPrograms.put(pass, program = this.createOITShader(pass, parameters));
             }
 
             return program.getPipeline(stage);
         }
     }
 
-    private RenderPipeline createShader(String path, TerrainRenderPass pass) {
-        List<String> constants = createShaderConstants(pass);
+    private RenderPipeline createShader(TerrainRenderPass pass, ShaderCompilationParameters parameters) {
+        List<String> constants = createShaderConstants(parameters);
 
         var builder = RenderPipeline.builder()
                 .withBindGroupLayout(BIND_GROUP)
@@ -98,8 +104,8 @@ public abstract class ShaderChunkRenderer implements ChunkRenderer {
         return builder.build();
     }
 
-    private OitPipelineSet createOITShader(String path, TerrainRenderPass pass, OitStage stage) {
-        List<String> constants = createShaderConstants(pass);
+    private OitPipelineSet createOITShader(TerrainRenderPass pass, ShaderCompilationParameters parameters) {
+        List<String> constants = createShaderConstants(parameters);
 
         var builder = RenderPipeline.builder()
                 .withBindGroupLayout(BIND_GROUP)
@@ -126,20 +132,22 @@ public abstract class ShaderChunkRenderer implements ChunkRenderer {
                 "sodium_terrain", builder).withAccumulateModifier(i -> i.withBindGroupLayout(LIGHT_GROUP)).build();
     }
 
-    private static List<String> createShaderConstants(TerrainRenderPass pass) {
+    private static List<String> createShaderConstants(ShaderCompilationParameters parameters) {
         List<String> defines = new ArrayList<>();
 
-        defines.add("USE_VERTEX_COMPRESSION"); // TODO: allow compact vertex format to be disabled
-        defines.add("USE_FOG");
+        if (parameters.useSphericalFog()) {
+            defines.add("USE_SPHERICAL_FOG");
+        }
 
         return defines;
     }
 
-    protected void begin(TerrainRenderPass pass, FogParameters parameters, GpuSampler terrainSampler, @Nullable OitStage stage) {
-        this.activeProgram = this.compileProgram(pass, stage);
+    protected void begin(TerrainRenderPass pass, @Nullable OitStage stage) {
+        ShaderCompilationParameters parameters = new ShaderCompilationParameters(SodiumClientMod.options().performance.useSphericalRenderFog);
+        this.activeProgram = this.compileProgram(pass, stage, parameters);
     }
 
-    protected void end(TerrainRenderPass pass) {
+    protected void end() {
         this.activeProgram = null;
     }
 

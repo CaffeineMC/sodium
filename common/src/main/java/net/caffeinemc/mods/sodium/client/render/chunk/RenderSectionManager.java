@@ -179,24 +179,29 @@ public class RenderSectionManager {
     }
 
     public void prepareRenderTrees(Viewport viewport, FogParameters fogParameters, boolean useOcclusionCulling) {
-        // cancel task if not in progress
-        if (this.pendingTask != null && this.pendingTask.cancelIfNotStarted()) {
+        // consume the results of completed tasks
+        this.consumeCullTaskResults(false);
+
+        // discard unusable present frustum-tested trees
+        if (this.cameraChanged) {
+            this.cullResults.remove(CullType.LOCAL);
+        }
+
+        // if the camera has changed or the graph is dirty, we need to compute a new tree for the current camera.
+        // We also need to start computing a new local tree if there is none and none is currently being computed.
+        boolean needsTask = this.cameraChanged || this.needsGraphUpdate ||
+                this.pendingTask == null && !this.cullResults.containsKey(CullType.LOCAL);
+
+        // cancel pending but not started tasks since they'd be outdated
+        if (needsTask && this.pendingTask != null && this.pendingTask.cancelIfNotStarted()) {
             this.pendingTask = null;
 
             // end the safe read phase on task cancellation
             this.renderSections.endSafeReadPhase();
         }
 
-        // consume the results of completed tasks
-        this.consumeCullTaskResults(false);
-
-        // discard unusable present and pending frustum-tested trees
-        if (this.cameraChanged) {
-            this.cullResults.remove(CullType.LOCAL);
-        }
-
         // if the origin exists in the graph, schedule new async culling task
-        if (!this.isOutOfGraph(viewport.getChunkCoord()) && (this.cameraChanged || this.needsGraphUpdate)) {
+        if (needsTask && !this.isOutOfGraph(viewport.getChunkCoord())) {
             this.scheduleAsyncWork(viewport, fogParameters, useOcclusionCulling);
         }
     }
@@ -309,7 +314,8 @@ public class RenderSectionManager {
         }
 
         var visibleCollector = new VisibleChunkCollector(this.regions, this.frame);
-        bestTree.traverse(visibleCollector, viewport, this.getSearchDistance(fogParameters));
+        var useSphericalRenderFog = SodiumClientMod.options().performance.useSphericalRenderFog;
+        bestTree.traverse(visibleCollector, viewport, this.getSearchDistance(fogParameters), useSphericalRenderFog);
         this.renderLists = visibleCollector.createRenderLists(viewport);
 
         this.renderTree = bestTree;
@@ -317,10 +323,11 @@ public class RenderSectionManager {
 
     private void renderOutOfGraph(Viewport viewport, FogParameters fogParameters) {
         var searchDistance = this.getSearchDistance(fogParameters);
+        var useSphericalRenderFog = SodiumClientMod.options().performance.useSphericalRenderFog;
         var visitor = new FallbackVisibleChunkCollector(viewport, searchDistance, this.frame, this.renderSections, this.regions, this.level);
 
         this.renderableSectionTree.prepareForTraversal();
-        this.renderableSectionTree.traverse(visitor, viewport, searchDistance);
+        this.renderableSectionTree.traverse(visitor, viewport, searchDistance, useSphericalRenderFog);
 
         this.renderLists = visitor.createRenderLists(viewport);
         this.taskLists = visitor.getPendingTaskLists();
