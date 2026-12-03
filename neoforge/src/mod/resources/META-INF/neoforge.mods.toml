@@ -79,7 +79,7 @@ side = "CLIENT"
 [[dependencies.sodium]]
 modId = "simplebedrockmodel"
 type = "incompatible"
-reason = "This version of simplebedrockmodel is incompatible with this version of Sodium. Please update simplebedrockmodel."
+reason = "This version of simplebedrockmodel is incompatible with this version of Sodium. Please update the embedded library simplebedrockmodel by updating TACZ."
 versionRange = "(,2.6.4)"
 ordering = "NONE"
 side = "CLIENT"
