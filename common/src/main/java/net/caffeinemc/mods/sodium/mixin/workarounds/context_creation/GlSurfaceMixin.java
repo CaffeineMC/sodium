@@ -58,7 +58,7 @@ public class GlSurfaceMixin {
         doChecksOnce();
 
         // wglGetCurrentContext is only applicable on Windows
-        if (Util.getPlatform() != Util.OS.WINDOWS || !RenderSystem.getDevice().getDeviceInfo().backendName().contains("OpenGL")) {
+        if (Util.getPlatform() != Util.OS.WINDOWS || !RenderSystem.getDevice().getDeviceInfo().backendName().equals("OpenGL")) {
             return;
         }
 
