@@ -7,3 +7,5 @@ changelog on GitHub, Modrinth and CurseForge.
 Sodium [SodiumVersion]() is a followup release to Sodium 0.9.3 and includes bug fixes.
 
 - Fixed rare cases of missing terrain when using spherical render distance and moving very rapidly
+- Fix MC-227038 to prevent visual issues with big waterlogged drip leaves
+- Updated mod constraints that were missed in 0.9.3
