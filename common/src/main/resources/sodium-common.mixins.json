@@ -21,6 +21,7 @@
     "core.gui.DebugEntrySimplePerformanceImpactorsMixin",
     "core.gui.OptionInstanceAccessor",
     "core.gui.TooltipAccessor",
+    "core.model.BlocksMixin",
     "core.model.colors.BlockColorsMixin",
     "core.render.BlockEntityTypeMixin",
     "core.render.TextureAtlasMixin",
