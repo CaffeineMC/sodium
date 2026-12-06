@@ -190,37 +190,6 @@ public class QuadViewWrapper implements QuadView {
         return this.quad.getTag();
     }
 
-    @Override
-    public final void buffer(int overlayCoords, VertexConsumer vertexConsumer) {
-        if (!this.quad.hasVertexNormals()) {
-            final Vector3fc faceNormal = this.faceNormal();
-
-            for (int i = 0; i < 4; i++) {
-                vertexConsumer.addVertex(this.x(i), this.y(i), this.z(i), this.color(i), this.u(i), this.v(i), overlayCoords, this.lightmap(i), faceNormal.x(), faceNormal.y(), faceNormal.z());
-            }
-        } else if (this.quad.hasAllVertexNormals()) {
-            final Vector3f normalVec = this.normalVec;
-
-            for (int i = 0; i < 4; i++) {
-                this.copyNormal(i, normalVec);
-                vertexConsumer.addVertex(this.x(i), this.y(i), this.z(i), this.color(i), this.u(i), this.v(i), overlayCoords, this.lightmap(i), normalVec.x(), normalVec.y(), normalVec.z());
-            }
-        } else {
-            final Vector3f normalVec = this.normalVec;
-            final Vector3fc faceNormal = this.faceNormal();
-
-            for (int i = 0; i < 4; i++) {
-                if (this.hasNormal(i)) {
-                    this.copyNormal(i, normalVec);
-                } else {
-                    normalVec.set(faceNormal);
-                }
-
-                vertexConsumer.addVertex(this.x(i), this.y(i), this.z(i), this.color(i), this.u(i), this.v(i), overlayCoords, this.lightmap(i), normalVec.x(), normalVec.y(), normalVec.z());
-            }
-        }
-    }
-
     // TODO: Optimize this (26.1)
     @Override
     public final void buffer(int overlayCoords, PoseStack.Pose pose, VertexConsumer vertexConsumer) {
