@@ -1,7 +1,7 @@
 plugins {
     id("multiloader-platform")
 
-    id("net.fabricmc.fabric-loom") version ("1.18.2")
+    id("net.fabricmc.fabric-loom") version ("1.19.7")
 }
 
 base {
@@ -72,15 +72,16 @@ dependencies {
     // Fabric API modules
     addEmbeddedFabricModule("fabric-api-base")
     addEmbeddedFabricModule("fabric-block-getter-api-v2")
-    addEmbeddedFabricModule("fabric-rendering-v1")
+    compileOnly(fabricApi.module("fabric-rendering-v1", BuildConfig.FABRIC_API_VERSION))
 
     if (BuildConfig.SUPPORT_FRAPI) {
         addEmbeddedFabricModule("fabric-renderer-api-v1")
     }
 
     addEmbeddedFabricModule("fabric-lifecycle-events-v1")
+    addEmbeddedFabricModule("fabric-registry-sync-v0") // seemingly needed to avoid a crash in FRAPI related to debug entries?
     addEmbeddedFabricModule("fabric-rendering-fluids-v1")
-    addEmbeddedFabricModule("fabric-resource-loader-v0")
+    //addEmbeddedFabricModule("fabric-resource-loader-v0")
     addEmbeddedFabricModule("fabric-resource-loader-v1")
     addEmbeddedFabricModule("fabric-transitive-access-wideners-v1")
 }

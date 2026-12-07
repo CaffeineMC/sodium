@@ -17,7 +17,9 @@ import net.caffeinemc.mods.sodium.client.render.chunk.data.BuiltSectionMeshParts
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.DefaultTerrainRenderPasses;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.data.SharedIndexSorter;
+import net.caffeinemc.mods.sodium.client.util.MathUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.NonNull;
@@ -26,6 +28,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class RenderRegionManager {
     private final Long2ReferenceOpenHashMap<RenderRegion> regions = new Long2ReferenceOpenHashMap<>();
@@ -280,5 +284,52 @@ public class RenderRegionManager {
 
     private static StagingBuffer createStagingBuffer() {
         return new MojangStagingBuffer(32_000_000);
+    }
+
+    public void getDebugStrings(BiConsumer<String, Consumer<DebugFact>> addFact) {
+        int count = 0;
+
+        long geometryDeviceUsed = 0;
+        long geometryDeviceAllocated = 0;
+        long indexDeviceUsed = 0;
+        long indexDeviceAllocated = 0;
+
+        for (var region : this.getLoadedRegions()) {
+            var resources = region.getResources();
+
+            if (resources == null) {
+                continue;
+            }
+
+            var geometryArena = resources.getGeometryAllocator();
+            if (geometryArena.isSingleOwner()) {
+                geometryDeviceUsed += geometryArena.getDeviceUsedMemory();
+                geometryDeviceAllocated += geometryArena.getDeviceAllocatedMemory();
+                count++;
+            }
+
+            var indexArena = resources.getIndexAllocator();
+            if (indexArena.isSingleOwner()) {
+                indexDeviceUsed += indexArena.getDeviceUsedMemory();
+                indexDeviceAllocated += indexArena.getDeviceAllocatedMemory();
+                count++;
+            }
+        }
+
+        var aggregator = this.getArenaAggregator();
+        geometryDeviceUsed += aggregator.getGeometryDeviceUsedMemory();
+        geometryDeviceAllocated += aggregator.getGeometryDeviceAllocatedMemory();
+        indexDeviceUsed += aggregator.getIndexDeviceUsedMemory();
+        indexDeviceAllocated += aggregator.getIndexDeviceAllocatedMemory();
+        count += aggregator.getBufferCount();
+
+        var s = String.format("Geometry %d/%d MiB, Index %d/%d MiB, Misc %d MiB",
+                MathUtil.toMib(geometryDeviceUsed), MathUtil.toMib(geometryDeviceAllocated),
+                MathUtil.toMib(indexDeviceUsed), MathUtil.toMib(indexDeviceAllocated),
+                aggregator.getMiscAllocatedMemory());
+        addFact.accept("Pools", fact -> fact.value(s));
+
+        int finalCount = count;
+        addFact.accept("Pool Count", fact -> fact.value(finalCount));
     }
 }
