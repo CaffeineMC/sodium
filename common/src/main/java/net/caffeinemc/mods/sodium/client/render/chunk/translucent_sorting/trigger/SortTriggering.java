@@ -222,23 +222,24 @@ public class SortTriggering {
         var splittingMode = SodiumClientMod.options().performance.quadSplittingMode;
 
         if (verbose) {
-            /*addFact.add("TS (%s,%s) NL=%02d TrN=%02d TrS=G%03d/D%03d".formatted(
-                    sortBehavior.getShortName(),
-                    splittingMode.getShortName(),
+            addFact.accept("Modes", fact -> fact.value("Sorting %s, Splitting %s".formatted(
+                    sortBehavior.getLongName(),
+                    splittingMode.getLongName())));
+            addFact.accept("Sort Updates", fact -> fact.value("NL=%02d TrN=%02d TrS=G%03d/D%03d".formatted(
                     this.gfni.getUniqueNormalCount(),
                     this.triggeredNormalCount,
                     this.gfniTriggerCount,
-                    this.directTriggerCount));
-            addFact.add("N=%05d SNR=%05d STA=%05d DYN=%05d (DIR=%02d)".formatted(
+                    this.directTriggerCount)));
+            addFact.accept("Sort Types", fact -> fact.value("N=%05d SNR=%05d STA=%05d DYN=%05d (DIR=%02d)".formatted(
                     this.sortTypeCounters[SortType.NONE.ordinal()],
                     this.sortTypeCounters[SortType.STATIC_NORMAL_RELATIVE.ordinal()],
                     this.sortTypeCounters[SortType.STATIC_TOPO.ordinal()],
                     this.sortTypeCounters[SortType.DYNAMIC.ordinal()],
-                    this.direct.getDirectTriggerCount()));*/
+                    this.direct.getDirectTriggerCount())));
         } else {
-            addFact.accept("Sorting", fact -> fact.value("%s (%s) St=%d Dy=%d".formatted(
+            addFact.accept("Sorting", fact -> fact.value("%s (Split %s) Static=%d Dynamic=%d".formatted(
                     sortBehavior.getShortName(),
-                    splittingMode.getShortName(),
+                    splittingMode.getLongName(),
                     this.sortTypeCounters[SortType.STATIC_NORMAL_RELATIVE.ordinal()] + this.sortTypeCounters[SortType.STATIC_TOPO.ordinal()],
                     this.sortTypeCounters[SortType.DYNAMIC.ordinal()]
             )));

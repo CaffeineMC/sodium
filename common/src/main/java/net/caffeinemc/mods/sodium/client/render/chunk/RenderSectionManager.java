@@ -1126,13 +1126,14 @@ public class RenderSectionManager {
             var meshTaskParameters = this.jobDurationEstimator.toString(ChunkBuilderMeshingTask.class);
             var sortTaskParameters = this.jobDurationEstimator.toString(ChunkBuilderSortingTask.class);
             var uploadDurationParameters = this.jobUploadDurationEstimator.toString(null);
-            //list.add(String.format("Duration: Mesh %s, Sort %s, Upload %s", meshTaskParameters, sortTaskParameters, uploadDurationParameters));
+            addFact.accept("Duration Estimation", fact -> fact.value("Mesh %s, Sort %s, Upload %s".formatted(
+                    meshTaskParameters, sortTaskParameters, uploadDurationParameters)));
 
             var sizeEstimates = new ReferenceArrayList<String>();
             for (var type : MeshResultSize.SectionCategory.values()) {
                 sizeEstimates.add(String.format("%s=%s", type, this.meshTaskSizeEstimator.toString(type)));
             }
-           // list.add(String.format("Size: %s", String.join(", ", sizeEstimates)));
+            addFact.accept("Size Estimation", fact -> fact.value(String.join(", ", sizeEstimates)));
         }
 
         if (this.sortBehavior != SortBehavior.OFF) {
@@ -1140,16 +1141,14 @@ public class RenderSectionManager {
         } else {
             addFact.accept("Sorting", fact -> fact.value("off"));
         }
-/*
-        var cullState = this.pendingTask == null ? "Idle" : this.pendingTask.isDone() ? "Done" : "Running";
-        var cullDuration = this.averageCullDurationNanos == -1 ? "?" : String.format("%.1fms", this.averageCullDurationNanos / 1_000_000.0);
+
         if (verbose) {
-            list.add(String.format("%s AC: %s (avg %s)", this.renderSections.getDebugInfo(), cullState, cullDuration));
-        } else {
-            list.add(String.format("Async Culling: %s (avg %s)", cullState, cullDuration));
+            addFact.accept("Section Storage", fact -> fact.value(this.renderSections.getDebugInfo()));
         }
 
-        return list;*/
+        var cullState = this.pendingTask == null ? "Idle" : this.pendingTask.isDone() ? "Done" : "Running";
+        var cullDuration = this.averageCullDurationNanos == -1 ? "?" : String.format("%.1fms", this.averageCullDurationNanos / 1_000_000.0);
+        addFact.accept("Async Culling", fact -> fact.value("%s (avg %s)".formatted(cullState, cullDuration)));
     }
 
     public void getChunksDebugString(BiConsumer<String, Consumer<DebugFact>> addFact) {
