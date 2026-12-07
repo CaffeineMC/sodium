@@ -1,14 +1,14 @@
 import org.gradle.api.Project
 
 object BuildConfig {
-    val MINECRAFT_VERSION: String = "26.4-rc-1"
-    val NEOFORGE_VERSION: String = "26.3.0.65-beta"
+    val MINECRAFT_VERSION: String = "26.4-rc-2"
+    val NEOFORGE_VERSION: String = "26.3.0.115"
     val FABRIC_LOADER_VERSION: String = "0.20.1"
     val FABRIC_API_VERSION: String = "0.169.1+26.4"
     val SUPPORT_FRAPI : Boolean = true
 
     // https://semver.org/
-    val MOD_VERSION: String = "0.9.3-beta.5"
+    val MOD_VERSION: String = "0.9.4"
 
     val MINECRAFT_VERSION_SHORT: String = MINECRAFT_VERSION
             .replace("-snapshot-", "s")
