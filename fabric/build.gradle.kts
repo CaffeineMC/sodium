@@ -72,7 +72,7 @@ dependencies {
     // Fabric API modules
     addEmbeddedFabricModule("fabric-api-base")
     addEmbeddedFabricModule("fabric-block-getter-api-v2")
-    compileOnly(fabricApi.module("fabric-rendering-v1", BuildConfig.FABRIC_API_VERSION))
+    addEmbeddedFabricModule("fabric-rendering-v1")
 
     if (BuildConfig.SUPPORT_FRAPI) {
         addEmbeddedFabricModule("fabric-renderer-api-v1")
