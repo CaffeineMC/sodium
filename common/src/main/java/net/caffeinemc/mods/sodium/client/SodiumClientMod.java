@@ -35,8 +35,9 @@ public class SodiumClientMod {
     private static String MOD_VERSION;
 
     public static void bootstrapEntries(WritableRegistry<DebugScreenEntry> registry) {
-        Registry.register(registry, SODIUM_DEBUG_ENTRY_FULL, new SodiumDebugEntry(true));
-        Registry.register(registry, SODIUM_DEBUG_ENTRY_REDUCED, new SodiumDebugEntry(false));
+        var fullEntry = new SodiumDebugEntry(true);
+        Registry.register(registry, SODIUM_DEBUG_ENTRY_FULL, fullEntry);
+        Registry.register(registry, SODIUM_DEBUG_ENTRY_REDUCED, new SodiumDebugEntry(false, fullEntry));
         Registry.register(registry, SODIUM_DEBUG_ENTRY_BUFFER_ARENA, new DebugEntryNoop());
         Registry.register(registry, SODIUM_FPS_PERCENTILES, new SodiumFpsPercentilesEntry());
     }
