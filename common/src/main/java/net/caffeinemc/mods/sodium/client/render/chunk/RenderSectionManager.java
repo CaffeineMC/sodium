@@ -1066,49 +1066,7 @@ public class RenderSectionManager {
     }
 
     public void getDebugStrings(boolean verbose, BiConsumer<String, Consumer<DebugFact>> addFact) {
-        int count = 0;
-
-        long geometryDeviceUsed = 0;
-        long geometryDeviceAllocated = 0;
-        long indexDeviceUsed = 0;
-        long indexDeviceAllocated = 0;
-
-        for (var region : this.regions.getLoadedRegions()) {
-            var resources = region.getResources();
-
-            if (resources == null) {
-                continue;
-            }
-
-            var geometryArena = resources.getGeometryAllocator();
-            if (geometryArena.isSingleOwner()) {
-                geometryDeviceUsed += geometryArena.getDeviceUsedMemory();
-                geometryDeviceAllocated += geometryArena.getDeviceAllocatedMemory();
-                count++;
-            }
-
-            var indexArena = resources.getIndexAllocator();
-            if (indexArena.isSingleOwner()) {
-                indexDeviceUsed += indexArena.getDeviceUsedMemory();
-                indexDeviceAllocated += indexArena.getDeviceAllocatedMemory();
-                count++;
-            }
-        }
-
-        var aggregator = this.regions.getArenaAggregator();
-        geometryDeviceUsed += aggregator.getGeometryDeviceUsedMemory();
-        geometryDeviceAllocated += aggregator.getGeometryDeviceAllocatedMemory();
-        indexDeviceUsed += aggregator.getIndexDeviceUsedMemory();
-        indexDeviceAllocated += aggregator.getIndexDeviceAllocatedMemory();
-        count += aggregator.getBufferCount();
-
-        var s = String.format("Geometry %d/%d MiB, Index %d/%d MiB, Misc %d MiB",
-                MathUtil.toMib(geometryDeviceUsed), MathUtil.toMib(geometryDeviceAllocated),
-                MathUtil.toMib(indexDeviceUsed), MathUtil.toMib(indexDeviceAllocated),
-                aggregator.getMiscAllocatedMemory());
-        addFact.accept("Pools", fact -> fact.value(s));
-        int finalCount = count;
-        addFact.accept("Pool Count", fact -> fact.value(finalCount));
+        this.regions.getDebugStrings(addFact);
 
         if (verbose) {
             addFact.accept("Transfer Queue", fact -> fact.value(this.regions.getStagingBuffer().toString()));
