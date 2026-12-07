@@ -10,8 +10,6 @@ import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,8 +35,6 @@ public class SodiumTerrainPipelines {
     }
 
     private static RenderPipeline createShader(ShaderCompilationParameters parameters) {
-        List<String> constants = createShaderConstants(parameters);
-
         RenderPipeline.Snippet snippet = null;
 
         if (parameters.stage() == OitStage.ACCUMULATE) {
@@ -77,8 +73,8 @@ public class SodiumTerrainPipelines {
             }
         }
 
-        for (String s : constants) {
-            builder.withShaderDefine(s);
+        if (parameters.useSphericalFog()) {
+            builder.withShaderDefine("USE_SPHERICAL_FOG");
         }
 
         if (parameters.pass().isTranslucent()) {
@@ -92,15 +88,5 @@ public class SodiumTerrainPipelines {
         }
 
         return builder.build();
-    }
-
-    private static List<String> createShaderConstants(ShaderCompilationParameters parameters) {
-        List<String> defines = new ArrayList<>();
-
-        if (parameters.useSphericalFog()) {
-            defines.add("USE_SPHERICAL_FOG");
-        }
-
-        return defines;
     }
 }
