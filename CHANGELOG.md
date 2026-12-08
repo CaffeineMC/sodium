@@ -8,6 +8,5 @@ Sodium [SodiumVersion]() ports Sodium to [MCVersion](). See our changelogs for M
 
 - Updated to Minecraft [MCVersion]()
 - Improved the presentation of our debug information
-
-Beta series changelog:
-- Fixed crash when running Sodium without Fabric API installed
+- Implemented changes to ChunkVertexConsumer as required by NeoForge
+  This may break mods that interact with Sodium through these interfaces.
