@@ -80,6 +80,7 @@ dependencies {
 
     addEmbeddedFabricModule("fabric-lifecycle-events-v1")
     addEmbeddedFabricModule("fabric-registry-sync-v0") // seemingly needed to avoid a crash in FRAPI related to debug entries?
+    addEmbeddedFabricModule("fabric-networking-api-v1")
     addEmbeddedFabricModule("fabric-rendering-fluids-v1")
     //addEmbeddedFabricModule("fabric-resource-loader-v0")
     addEmbeddedFabricModule("fabric-resource-loader-v1")
