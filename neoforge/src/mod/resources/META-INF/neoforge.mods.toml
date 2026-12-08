@@ -23,6 +23,12 @@ provides = ["indium"]
 [modproperties.sodium]
 "fabric-renderer-api-v1:contains_renderer" = true
 
+[[mixins]]
+config = "sodium-common.mixins.json"
+
+[[mixins]]
+config = "sodium-neoforge.mixins.json"
+
 [[dependencies.sodium]]
 modId = "minecraft"
 type = "required"
@@ -45,10 +51,15 @@ versionRange = "[0.0.1,)"
 ordering = "NONE"
 side = "CLIENT"
 
-[[mixins]]
-config = "sodium-common.mixins.json"
+# To also make "1.2.3+build" broken even if it's considered newer than "1.2.3" we use exclusive bound on the version following the broken one
+[[dependencies.sodium]]
+modId = "iris"
+type = "incompatible"
+reason = "This version of Iris is incompatible with this version of Sodium. Please update Iris."
+versionRange = "(,1.8.13)"
+ordering = "NONE"
+side = "CLIENT"
 
-<<<<<<< HEAD
 [[dependencies.sodium]]
 modId = "iceberg"
 type = "incompatible"
@@ -72,7 +83,3 @@ reason = "This version of simplebedrockmodel is incompatible with this version o
 versionRange = "(,2.6.4)"
 ordering = "NONE"
 side = "CLIENT"
-=======
-[[mixins]]
-config = "sodium-neoforge.mixins.json"
->>>>>>> parent of 5c388d29 (Update constraints)
