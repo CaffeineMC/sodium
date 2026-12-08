@@ -31,10 +31,6 @@ public class MinecraftMixin {
     @Final
     private ReloadableResourceManager resourceManager;
 
-    @Shadow
-    @Final
-    private TextureManager textureManager;
-
     /**
      * Check for problematic core shader resource packs after the initial game launch.
      */
@@ -61,11 +57,6 @@ public class MinecraftMixin {
     private void registerSodiumIcon(TextureManager textureManager, Operation<Void> original) {
         SodiumConfigBuilder.registerIcon(textureManager);
         original.call(textureManager);
-    }
-
-    @Inject(method = "close", at = @At("HEAD"))
-    private void releaseSodiumIcon(CallbackInfo ci) {
-        SodiumConfigBuilder.releaseIcon(this.textureManager);
     }
 
     @Inject(method = "<init>",
