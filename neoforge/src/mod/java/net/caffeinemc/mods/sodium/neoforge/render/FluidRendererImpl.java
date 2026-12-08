@@ -73,7 +73,7 @@ public class FluidRendererImpl extends FluidRenderer {
         defaultContext.setUp(this.colorProviderRegistry, this.defaultRenderer, level, blockState, fluidState, blockPos, offset, collector, meshBuilder, material, handler, model);
 
         try {
-            if (model.customRenderer() == null || !model.customRenderer().renderFluid(this.fluidRenderer, fluidState, level, blockPos, meshBuilder.asVanillaFluidOutput(collector), blockState)) {
+            if (model.customRenderer() == null || !model.customRenderer().renderFluid(this.fluidRenderer, fluidState, level, blockPos, buffers.asVanillaFluidOutput(collector), blockState)) {
                 defaultContext.render();
             }
         } finally {
