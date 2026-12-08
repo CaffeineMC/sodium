@@ -553,7 +553,7 @@ public class SodiumConfigBuilder implements ConfigEntryPoint {
                 .setDefaultValue(DEFAULTS.performance.useNoErrorGLContext)
                 .setBinding(value -> this.sodiumOpts.performance.useNoErrorGLContext = value, () -> this.sodiumOpts.performance.useNoErrorGLContext)
                 .setEnabledProvider((state) -> {
-                    if (!RenderSystem.getDevice().getDeviceInfo().backendName().contains("OpenGL")) return false;
+                    if (!RenderSystem.getDevice().getDeviceInfo().backendName().equals("OpenGL")) return false;
                     GLCapabilities capabilities = GL.getCapabilities();
                     return (capabilities.OpenGL46 || capabilities.GL_KHR_no_error)
                             && !Workarounds.isWorkaroundEnabled(Workarounds.Reference.NO_ERROR_CONTEXT_UNSUPPORTED);
