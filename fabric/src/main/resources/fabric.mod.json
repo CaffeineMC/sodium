@@ -108,7 +108,8 @@
     "sodiumoptionsmodcompat": "*",
     "sodiumextras": "*",
     "sodiumdynamiclights": "*",
-    "sodiumleafculling": "*"
+    "sodiumleafculling": "*",
+    "veil": "<=4.5.2"
   },
   "provides" : [
     "indium"

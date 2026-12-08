@@ -72,7 +72,7 @@ side = "CLIENT"
 modId = "veil"
 type = "incompatible"
 reason = "This version of Veil is incompatible with this version of Sodium. Please update Veil and/or the mod that includes it, such as Sable or Create Aeronautics."
-versionRange = "(,4.3.3)"
+versionRange = "(,4.5.3)"
 ordering = "NONE"
 side = "CLIENT"
 
