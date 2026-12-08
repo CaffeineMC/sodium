@@ -59,27 +59,3 @@ reason = "This version of Iris is incompatible with this version of Sodium. Plea
 versionRange = "(,1.8.13)"
 ordering = "NONE"
 side = "CLIENT"
-
-[[dependencies.sodium]]
-modId = "iceberg"
-type = "incompatible"
-reason = "This version of Iceberg is incompatible with this version of Sodium. Please update Iceberg."
-versionRange = "(,1.3.3)"
-ordering = "NONE"
-side = "CLIENT"
-
-[[dependencies.sodium]]
-modId = "veil"
-type = "incompatible"
-reason = "This version of Veil is incompatible with this version of Sodium. Please update Veil and/or the mod that includes it, such as Sable or Create Aeronautics."
-versionRange = "(,4.3.3)"
-ordering = "NONE"
-side = "CLIENT"
-
-[[dependencies.sodium]]
-modId = "simplebedrockmodel"
-type = "incompatible"
-reason = "This version of simplebedrockmodel is incompatible with this version of Sodium. Please update the embedded library simplebedrockmodel by updating TACZ."
-versionRange = "(,2.6.4)"
-ordering = "NONE"
-side = "CLIENT"
