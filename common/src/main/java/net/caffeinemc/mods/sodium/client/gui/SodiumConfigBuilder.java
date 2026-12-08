@@ -37,6 +37,7 @@ import java.util.Optional;
 public class SodiumConfigBuilder implements ConfigEntryPoint {
     private static final Identifier SODIUM_ICON = Identifier.fromNamespaceAndPath("sodium", "textures/gui/config-icon.png");
     private static final SodiumOptions DEFAULTS = SodiumOptions.defaults();
+    private static @Nullable TextureResources iconTexture;
 
     private final Options vanillaOpts;
     private final StorageEventHandler vanillaStorage;
@@ -78,9 +79,18 @@ public class SodiumConfigBuilder implements ConfigEntryPoint {
     public static void registerIcon(TextureManager textureManager) {
         try (InputStream inputStream = SodiumConfigBuilder.class.getResourceAsStream("/config-icon.png");
              NativeImage image = NativeImage.read(inputStream)) {
-            textureManager.registerProvider(SODIUM_ICON, new ExternalTextureProvider(TextureResources.from2dImage(() -> "Sodium icon", image)));
+            iconTexture = TextureResources.from2dImage(() -> "Sodium icon", image);
+            textureManager.registerProvider(SODIUM_ICON, new ExternalTextureProvider(iconTexture));
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    public static void releaseIcon(TextureManager textureManager) {
+        if (iconTexture != null) {
+            textureManager.release(SODIUM_ICON);
+            iconTexture.close();
+            iconTexture = null;
         }
     }
 
