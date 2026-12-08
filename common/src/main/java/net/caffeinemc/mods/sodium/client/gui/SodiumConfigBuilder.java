@@ -77,8 +77,8 @@ public class SodiumConfigBuilder implements ConfigEntryPoint {
     }
 
     public static void registerIcon(TextureManager textureManager) {
-        try (InputStream inputStream = SodiumConfigBuilder.class.getResourceAsStream("/config-icon.png")) {
-            var iconTexture = new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(false, false, MipmapStrategy.AUTO, 0.1f));
+        try (InputStream inputStream = SodiumConfigBuilder.class.getResourceAsStream("/config-icon.png");
+             var iconTexture = new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(false, false, MipmapStrategy.AUTO, 0.1f))) {
             textureManager.registerProvider(SODIUM_ICON, new ExternalTextureProvider(TextureResources.from2dImage(() -> "Sodium icon", iconTexture.image())));
         } catch (IOException e) {
             throw new RuntimeException(e);
