@@ -1,5 +1,6 @@
 package net.caffeinemc.mods.sodium.neoforge.level;
 
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.caffeinemc.mods.sodium.client.services.PlatformLevelRenderHooks;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
@@ -30,7 +31,7 @@ public class NeoForgeLevelRenderHooks implements PlatformLevelRenderHooks {
     }
 
     @Override
-    public void runChunkMeshAppenders(List<?> renderers, Function<ChunkSectionLayer, VertexConsumer> typeToConsumer, LevelSlice slice, BlockPos origin) {
+    public void runChunkMeshAppenders(List<?> renderers, Function<ChunkSectionLayer, SectionBufferBuilder> typeToConsumer, LevelSlice slice, BlockPos origin) {
         AddSectionGeometryEvent.SectionRenderingContext context = new AddSectionGeometryEvent.SectionRenderingContext(
                 typeToConsumer,
                 slice,

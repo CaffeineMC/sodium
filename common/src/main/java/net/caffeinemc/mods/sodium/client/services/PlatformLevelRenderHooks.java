@@ -1,5 +1,6 @@
 package net.caffeinemc.mods.sodium.client.services;
 
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
 import net.minecraft.client.Camera;
@@ -51,5 +52,5 @@ public interface PlatformLevelRenderHooks {
      * @param slice          The current level slice
      * @param origin         The origin of the current chunk
      */
-    void runChunkMeshAppenders(List<?> renderers, Function<ChunkSectionLayer, VertexConsumer> typeToConsumer, LevelSlice slice, BlockPos origin);
+    void runChunkMeshAppenders(List<?> renderers, Function<ChunkSectionLayer, SectionBufferBuilder> typeToConsumer, LevelSlice slice, BlockPos origin);
 }

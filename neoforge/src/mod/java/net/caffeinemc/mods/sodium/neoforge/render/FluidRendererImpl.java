@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 
 public class FluidRendererImpl extends FluidRenderer {
@@ -45,7 +45,7 @@ public class FluidRendererImpl extends FluidRenderer {
         var material = DefaultMaterials.forChunkLayer(this.fluidStates.get(fluidState).layer());
         var meshBuilder = buffers.get(material);
 
-        IClientFluidTypeExtensions handler = IClientFluidTypeExtensions.of(fluidState);
+        IClientFluidExtensions handler = IClientFluidExtensions.of(fluidState);
 
         // Invoking FluidRenderHandler#renderFluid can invoke vanilla FluidRenderer#render.
         //
@@ -73,7 +73,7 @@ public class FluidRendererImpl extends FluidRenderer {
         defaultContext.setUp(this.colorProviderRegistry, this.defaultRenderer, level, blockState, fluidState, blockPos, offset, collector, meshBuilder, material, handler, model);
 
         try {
-            if (model.customRenderer() == null || !model.customRenderer().renderFluid(this.fluidRenderer, fluidState, level, blockPos, i -> meshBuilder.asFallbackVertexConsumer(DefaultMaterials.forChunkLayer(i), collector), blockState)) {
+            if (model.customRenderer() == null || !model.customRenderer().renderFluid(this.fluidRenderer, fluidState, level, blockPos, buffers.asVanillaFluidOutput(collector), blockState)) {
                 defaultContext.render();
             }
         } finally {
@@ -91,11 +91,11 @@ public class FluidRendererImpl extends FluidRenderer {
         private TranslucentGeometryCollector collector;
         private ChunkModelBuilder meshBuilder;
         private Material material;
-        private IClientFluidTypeExtensions handler;
+        private IClientFluidExtensions handler;
         private ColorProviderRegistry colorProviderRegistry;
         private FluidModel model;
 
-        public void setUp(ColorProviderRegistry colorProviderRegistry, DefaultFluidRenderer renderer, LevelSlice level, BlockState blockState, FluidState fluidState, BlockPos blockPos, BlockPos offset, TranslucentGeometryCollector collector, ChunkModelBuilder meshBuilder, Material material, IClientFluidTypeExtensions handler, FluidModel modelSet) {
+        public void setUp(ColorProviderRegistry colorProviderRegistry, DefaultFluidRenderer renderer, LevelSlice level, BlockState blockState, FluidState fluidState, BlockPos blockPos, BlockPos offset, TranslucentGeometryCollector collector, ChunkModelBuilder meshBuilder, Material material, IClientFluidExtensions handler, FluidModel modelSet) {
             this.colorProviderRegistry = colorProviderRegistry;
             this.renderer = renderer;
             this.level = level;
