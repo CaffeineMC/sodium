@@ -89,25 +89,7 @@ public class FluidRendererImpl extends FluidRenderer {
         this.defaultContext.setUp(this.colorProviderRegistry, this.defaultRenderer, level, blockState, fluidState, blockPos, offset, collector, meshBuilder, material, handler, hasModOverride, this.fluidStates);
 
         try {
-            FluidRendering.render(this.fluidRenderer, handler, level, blockPos, new net.minecraft.client.renderer.block.FluidRenderer.Output() {
-                @Override
-                public void put(ChunkSectionLayer layer, float x, float y, float z, BakedQuad quad, int tintColor,
-                                int brightnesses, int lightCoords) {
-                    var consumer = meshBuilder.asFallbackVertexConsumer(DefaultMaterials.forChunkLayer(layer), collector);
-                    var normal = quad.direction().getUnitVec3f();
-
-                    for (int i = 0; i < 4; i++) {
-                        var pos = quad.position(i);
-                        var uv = quad.packedUV(i);
-                        float brightness = ((brightnesses) & 0xFF) / 255.0f;
-                        consumer.addVertex(x + pos.x(), y + pos.y(), z + pos.z())
-                                .setColor(ColorARGB.mulRGB(tintColor, brightness))
-                                .setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
-                                .setLight(lightCoords)
-                                .setNormal(normal.x(), normal.y(), normal.z());
-                    }
-                }
-            }, blockState, fluidState, this.defaultContext);
+            FluidRendering.render(this.fluidRenderer, handler, level, blockPos, buffers.asVanillaFluidOutput(collector), blockState, fluidState, this.defaultContext);
         } finally {
             this.defaultContext.clear();
         }

@@ -14,8 +14,8 @@ repositories {
     maven("https://maven.su5ed.dev/releases")
     maven("https://maven.neoforged.net/releases/")
     maven {
-        name = "Maven for PR #pr299pr28793" // https://github.com/neoforged/NeoForge/pull/2815
-        url = uri("https://prmaven.neoforged.net/NeoForge/pr3403")
+        name = "NeoForge 26.4 Maven" // NeoForge for MC snapshots, uncomment or change as needed; doesn't hurt to have
+        url = uri("https://prmaven.neoforged.net/NeoForge/pr3748")
         content {
             includeModule("net.neoforged", "neoforge")
             includeModule("net.neoforged", "testframework")
