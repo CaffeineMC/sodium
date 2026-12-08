@@ -8,3 +8,6 @@ Sodium [SodiumVersion]() ports Sodium to [MCVersion](). See our changelogs for M
 
 - Updated to Minecraft [MCVersion]()
 - Improved the presentation of our debug information
+
+Beta series changelog:
+- Fixed crash when running Sodium without Fabric API installed
