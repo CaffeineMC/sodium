@@ -1,7 +1,7 @@
 import org.gradle.api.Project
 
 object BuildConfig {
-    val MINECRAFT_VERSION: String = "26.4-rc-2"
+    val MINECRAFT_VERSION: String = "26.4"
     val NEOFORGE_VERSION: String = "26.4.0-alpha.0+rc-2.20261207.223149"
     val FABRIC_LOADER_VERSION: String = "0.20.1"
     val FABRIC_API_VERSION: String = "0.169.1+26.4"
