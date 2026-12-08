@@ -1,19 +1,23 @@
 package net.caffeinemc.mods.sodium.client.render.chunk.compile;
 
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFacing;
 import net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.BakedChunkModelBuilder;
 import net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.ChunkModelBuilder;
+import net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.ChunkVertexConsumer;
 import net.caffeinemc.mods.sodium.client.render.chunk.data.BuiltSectionInfo;
 import net.caffeinemc.mods.sodium.client.render.chunk.data.BuiltSectionMeshParts;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.DefaultTerrainRenderPasses;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
+import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.TranslucentGeometryCollector;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.bsp_tree.UpdatedQuadsList;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.data.TranslucentData;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.builder.ChunkMeshBufferBuilder;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexType;
 import net.caffeinemc.mods.sodium.client.util.NativeBuffer;
+import net.minecraft.client.renderer.block.FluidRenderer;
 
 /**
  * A collection of temporary buffers for each worker thread which will be used to build chunk meshes for given render
@@ -24,6 +28,7 @@ public class ChunkBuildBuffers {
     private static final int UNASSIGNED_SEGMENT_INDEX = ModelQuadFacing.UNASSIGNED.ordinal() << 1;
 
     private final Reference2ReferenceOpenHashMap<TerrainRenderPass, BakedChunkModelBuilder> builders = new Reference2ReferenceOpenHashMap<>();
+    private final ChunkVertexConsumer fallbackVertexConsumer = new ChunkVertexConsumer(this);
 
     private final ChunkVertexType vertexType;
 
@@ -53,6 +58,36 @@ public class ChunkBuildBuffers {
 
     public ChunkModelBuilder get(TerrainRenderPass pass) {
         return this.builders.get(pass);
+    }
+
+    /**
+     * <b>This method should not be used unless absolutely necessary!</b> It exists only for compatibility purposes.
+     * Prefer using the other methods in this class instead as they are more efficient.
+     *
+     * <p>Returns a {@link FluidRenderer.Output} which adds geometry to this model builder.
+     * The returned vertex consumer may be a reused object, so it must not be
+     * stored or cached in any way by the caller.
+     *
+     * @return the fallback vertex consumer which adds geometry to this model builder
+     */
+    public FluidRenderer.Output asVanillaFluidOutput(TranslucentGeometryCollector collector) {
+        this.fallbackVertexConsumer.setData(null, collector); // This should never be an issue.
+        return this.fallbackVertexConsumer;
+    }
+
+    /**
+     * <b>This method should not be used unless absolutely necessary!</b> It exists only for compatibility purposes.
+     * Prefer using the other methods in this class instead as they are more efficient.
+     *
+     * <p>Returns a {@link SectionBufferBuilder} which adds geometry to this model builder.
+     * The returned vertex consumer may be a reused object, so it must not be
+     * stored or cached in any way by the caller.
+     *
+     * @return the fallback vertex consumer which adds geometry to this model builder
+     */
+    public SectionBufferBuilder asVanillaSectionBuilder(Material material, TranslucentGeometryCollector collector) {
+        this.fallbackVertexConsumer.setData(material, collector); // This should never be an issue.
+        return this.fallbackVertexConsumer;
     }
 
     public static int[] makeVertexSegments() {

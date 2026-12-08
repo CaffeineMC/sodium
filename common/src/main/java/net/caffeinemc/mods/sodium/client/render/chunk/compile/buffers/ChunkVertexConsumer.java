@@ -1,170 +1,42 @@
 package net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers;
 
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.caffeinemc.mods.sodium.api.util.ColorABGR;
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.caffeinemc.mods.sodium.api.util.NormI8;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFacing;
+import net.caffeinemc.mods.sodium.client.render.chunk.compile.ChunkBuildBuffers;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.DefaultMaterials;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.TranslucentGeometryCollector;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
 import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
+import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-public class ChunkVertexConsumer implements VertexConsumer {
-    private static final int ATTRIBUTE_POSITION_BIT = 1 << 0;
-    private static final int ATTRIBUTE_COLOR_BIT = 1 << 1;
-    private static final int ATTRIBUTE_TEXTURE_BIT = 1 << 2;
-    private static final int ATTRIBUTE_LIGHT_BIT = 1 << 3;
-    private static final int ATTRIBUTE_NORMAL_BIT = 1 << 4;
-    private static final int REQUIRED_ATTRIBUTES = (1 << 5) - 1;
-
-    private final ChunkModelBuilder modelBuilder;
+public class ChunkVertexConsumer extends SectionBufferBuilder implements FluidRenderer.Output {
+    private final ChunkBuildBuffers buffers;
     private final ChunkVertexEncoder.Vertex[] vertices = ChunkVertexEncoder.Vertex.uninitializedQuad();
 
     private Material material;
-    private int vertexIndex;
-    private int writtenAttributes;
     private TranslucentGeometryCollector collector;
 
-    public ChunkVertexConsumer(ChunkModelBuilder modelBuilder) {
-        this.modelBuilder = modelBuilder;
+    public ChunkVertexConsumer(ChunkBuildBuffers buffers) {
+        super(null, null, null);
+        this.buffers = buffers;
     }
 
     public void setData(Material material, TranslucentGeometryCollector collector) {
         this.material = material;
         this.collector = collector;
-    }
-
-    @Override
-    public @NonNull VertexConsumer addVertex(float x, float y, float z) {
-        ChunkVertexEncoder.Vertex vertex = this.vertices[this.vertexIndex];
-        vertex.x = x;
-        vertex.y = y;
-        vertex.z = z;
-        vertex.ao = 1.0f;
-        this.writtenAttributes |= ATTRIBUTE_POSITION_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    // Writing color ignores alpha since alpha is used as a color multiplier by Sodium.
-    @Override
-    public @NonNull VertexConsumer setColor(int red, int green, int blue, int alpha) {
-        ChunkVertexEncoder.Vertex vertex = this.vertices[this.vertexIndex];
-        vertex.color = ColorABGR.pack(red, green, blue, alpha);
-        this.writtenAttributes |= ATTRIBUTE_COLOR_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public @NonNull VertexConsumer setColor(float red, float green, float blue, float alpha) {
-        ChunkVertexEncoder.Vertex vertex = this.vertices[this.vertexIndex];
-        vertex.color = ColorABGR.pack(red, green, blue, alpha);
-        this.writtenAttributes |= ATTRIBUTE_COLOR_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public @NonNull VertexConsumer setColor(int argb) {
-        ChunkVertexEncoder.Vertex vertex = this.vertices[this.vertexIndex];
-        vertex.color = ColorARGB.toABGR(argb);
-        this.writtenAttributes |= ATTRIBUTE_COLOR_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public @NonNull VertexConsumer setUv(float u, float v) {
-        ChunkVertexEncoder.Vertex vertex = this.vertices[this.vertexIndex];
-        vertex.u = u;
-        vertex.v = v;
-        this.writtenAttributes |= ATTRIBUTE_TEXTURE_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    // Overlay is ignored for chunk geometry.
-    @Override
-    public @NonNull VertexConsumer setUv1(int u, int v) {
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public @NonNull VertexConsumer setOverlay(int uv) {
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public @NonNull VertexConsumer setUv2(int u, int v) {
-        ChunkVertexEncoder.Vertex vertex = this.vertices[this.vertexIndex];
-        vertex.light = ((v & 0xFFFF) << 16) | (u & 0xFFFF);
-        this.writtenAttributes |= ATTRIBUTE_LIGHT_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public VertexConsumer setUv3(float u, float v) {
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public @NonNull VertexConsumer setLight(int uv) {
-        ChunkVertexEncoder.Vertex vertex = this.vertices[this.vertexIndex];
-        vertex.light = uv;
-        this.writtenAttributes |= ATTRIBUTE_LIGHT_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public @NonNull VertexConsumer setNormal(float x, float y, float z) {
-        this.writtenAttributes |= ATTRIBUTE_NORMAL_BIT;
-        return this.potentiallyEndVertex();
-    }
-
-    @Override
-    public VertexConsumer setLineWidth(float f) {
-        return this.potentiallyEndVertex();
-    }
-
-    public VertexConsumer potentiallyEndVertex() {
-        if (this.writtenAttributes != REQUIRED_ATTRIBUTES) {
-            return this;
-        }
-
-        this.vertexIndex++;
-        this.writtenAttributes = 0;
-
-        if (this.vertexIndex == 4) {
-            int normal = this.calculateNormal();
-
-            ModelQuadFacing cullFace = ModelQuadFacing.fromPackedNormal(normal);
-
-            // let the collector intercept the quad but discard it if it's deemed invalid (i.e. not visible)
-            if (this.material.isTranslucent() && this.collector != null &&
-                    this.collector.appendQuad(this.vertices, cullFace, normal)) {
-                this.vertexIndex = 0;
-                return this;
-            }
-
-            this.modelBuilder.getVertexBuffer(cullFace).push(this.vertices, this.material);
-
-            float u = 0;
-            float v = 0;
-
-            for (ChunkVertexEncoder.Vertex vertex : this.vertices) {
-                u += vertex.u;
-                v += vertex.v;
-            }
-
-            TextureAtlasSprite sprite = SpriteFinderCache.forBlockAtlas().find(u * 0.25f, v * 0.25f);
-
-            if (sprite != null) {
-                this.modelBuilder.addSprite(sprite);
-            }
-
-            this.vertexIndex = 0;
-        }
-
-        return this;
     }
 
     private int calculateNormal() {
@@ -204,5 +76,106 @@ public class ChunkVertexConsumer implements VertexConsumer {
         }
 
         return NormI8.pack(normX, normY, normZ);
+    }
+
+    @Override
+    public void put(ChunkSectionLayer layer, float x, float y, float z, BakedQuad quad, int tintColor, int brightnesses,
+                    int lightCoords) {
+        this.material = DefaultMaterials.forChunkLayer(layer); // Anything using this another way should be going through a path that resets this.
+
+        for (int i = 0; i < 4; i++) {
+            var pos = quad.position(i);
+            var uv = quad.packedUV(i);
+            float brightness = ((brightnesses) & 0xFF) / 255.0f;
+
+            vertices[i].x = x + pos.x();
+            vertices[i].y = y + pos.y();
+            vertices[i].z = z + pos.z();
+
+            vertices[i].u = UVPair.unpackU(uv);
+            vertices[i].v = UVPair.unpackV(uv);
+            vertices[i].light = lightCoords;
+            vertices[i].ao = brightness;
+            vertices[i].color = tintColor;
+        }
+
+        pushQuad();
+    }
+
+    private void pushQuad() {
+        var modelBuilder = this.buffers.get(this.material);
+
+        int normal = this.calculateNormal();
+
+        ModelQuadFacing cullFace = ModelQuadFacing.fromPackedNormal(normal);
+
+        // let the collector intercept the quad but discard it if it's deemed invalid (i.e. not visible)
+        if (this.material.isTranslucent() && this.collector != null &&
+                this.collector.appendQuad(this.vertices, cullFace, normal)) {
+            return;
+        }
+
+        modelBuilder.getVertexBuffer(cullFace).push(this.vertices, this.material);
+
+        float u = 0;
+        float v = 0;
+
+        for (ChunkVertexEncoder.Vertex vertex : this.vertices) {
+            u += vertex.u;
+            v += vertex.v;
+        }
+
+        TextureAtlasSprite sprite = SpriteFinderCache.forBlockAtlas().find(u * 0.25f, v * 0.25f);
+
+        if (sprite != null) {
+            modelBuilder.addSprite(sprite);
+        }
+    }
+
+    @Override
+    public @Nullable MeshData build() {
+        return super.build();
+    }
+
+    @Override
+    public void addQuad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
+        for (int i = 0; i < 4; i++) {
+            var pos = quad.position(i);
+            var uv = quad.packedUV(i);
+            float brightness = ((instance.getBrightness(i)) & 0xFF) / 255.0f;
+
+            vertices[i].x = x + pos.x();
+            vertices[i].y = y + pos.y();
+            vertices[i].z = z + pos.z();
+
+            vertices[i].u = UVPair.unpackU(uv);
+            vertices[i].v = UVPair.unpackV(uv);
+            vertices[i].light = instance.getLightCoordsWithEmission(i, quad.materialInfo().lightEmission());
+            vertices[i].ao = brightness;
+            vertices[i].color = instance.getColor();
+        }
+
+        pushQuad();
+    }
+
+    @Override
+    public void addFluidQuad(float x, float y, float z, BakedQuad quad, int color, int brightnesses, int lightCoords) {
+        for (int i = 0; i < 4; i++) {
+            var pos = quad.position(i);
+            var uv = quad.packedUV(i);
+            float brightness = ((brightnesses) & 0xFF) / 255.0f;
+
+            vertices[i].x = x + pos.x();
+            vertices[i].y = y + pos.y();
+            vertices[i].z = z + pos.z();
+
+            vertices[i].u = UVPair.unpackU(uv);
+            vertices[i].v = UVPair.unpackV(uv);
+            vertices[i].light = lightCoords;
+            vertices[i].ao = brightness;
+            vertices[i].color = color;
+        }
+
+        pushQuad();
     }
 }
