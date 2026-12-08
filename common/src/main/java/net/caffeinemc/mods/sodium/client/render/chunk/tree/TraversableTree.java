@@ -60,8 +60,9 @@ public class TraversableTree extends Tree {
         var entry = this.tree[entryIndex];
         var newEntry = entry | (1L << (bitIndex & 0b111111));
         this.tree[entryIndex] = newEntry;
-        this.treeReduced[bitIndex >> 12] |= 1L << (entryIndex & 0b111111);
-        this.treeDoubleReduced |= 1L << (bitIndex >> 18);
+        var reducedEntryIndex = bitIndex >> 12;
+        this.treeReduced[reducedEntryIndex] |= 1L << (entryIndex & 0b111111);
+        this.treeDoubleReduced |= 1L << reducedEntryIndex;
 
         return (entry == newEntry) ? PRESENT : NOT_PRESENT;
     }
