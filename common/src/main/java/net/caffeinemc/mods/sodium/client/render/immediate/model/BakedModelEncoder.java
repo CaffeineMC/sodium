@@ -47,6 +47,7 @@ public class BakedModelEncoder {
                 if (USE_COLOR_MULTIPLICATION) {
                     color = ColorMixer.mulComponentWise(color, quad.sodium$getColor(i));
                 }
+                color = ColorARGB.mulRGB(color, instance.getBrightness(i));
                 int newColor = ColorARGB.toABGR(color);
 
                 // The packed transformed normal vector
