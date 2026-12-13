@@ -12,6 +12,10 @@ layout(location = 3) out float v_fadeFactor;
 
 uniform isamplerBuffer u_SectionTimeInfo;
 
+#ifdef IMPROVED_TRANSLUCENCY
+invariant gl_Position;
+#endif
+
 #ifdef VULKAN
 layout(push_constant) uniform PC {
     vec3 u_RegionOffset;

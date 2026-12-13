@@ -57,6 +57,10 @@ public class SodiumTerrainPipelines {
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .withVertexBinding(0, parameters.vertexType().getVertexFormat());
 
+        if (parameters.stage() != null) {
+            builder.withShaderDefine("IMPROVED_TRANSLUCENCY");
+        }
+
         if (parameters.improvedFog() && (parameters.stage() == null || parameters.stage() == OitStage.ACCUMULATE)) {
             builder.withBindGroupLayout(BindGroupLayouts.SKY_SAMPLER).withShaderDefine("IMPROVED_FOG");
 
