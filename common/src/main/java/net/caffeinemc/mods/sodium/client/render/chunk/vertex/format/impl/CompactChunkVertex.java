@@ -1,5 +1,8 @@
 package net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.impl;
 
+import java.nio.ByteOrder;
+
+import net.caffeinemc.mods.sodium.api.util.ColorABGR;
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.caffeinemc.mods.sodium.client.gl.attribute.GlVertexFormat;
 import net.caffeinemc.mods.sodium.client.render.chunk.shader.ChunkShaderBindingPoints;
@@ -55,12 +58,20 @@ public class CompactChunkVertex implements ChunkVertexType {
                 int v = encodeTexture(texCentroidV, vertex.v);
 
                 int light = encodeLight(vertex.light);
+                int color = ColorABGR.fromNativeByteOrder(ColorARGB.mulRGB(vertex.color, vertex.ao));
+                int texture = packTexture(u, v);
+                int lightAndData = packLightAndData(light, materialBits, section);
+
+                if (ByteOrder.nativeOrder() == ByteOrder.BIG_ENDIAN) {
+                    texture = Integer.rotateRight(texture, 16);
+                    lightAndData = Integer.reverseBytes(lightAndData);
+                }
 
                 MemoryUtil.memPutInt(ptr +  0L, packPositionHi(x, y, z));
                 MemoryUtil.memPutInt(ptr +  4L, packPositionLo(x, y, z));
-                MemoryUtil.memPutInt(ptr +  8L, ColorARGB.mulRGB(vertex.color, vertex.ao));
-                MemoryUtil.memPutInt(ptr + 12L, packTexture(u, v));
-                MemoryUtil.memPutInt(ptr + 16L, packLightAndData(light, materialBits, section));
+                MemoryUtil.memPutInt(ptr +  8L, color);
+                MemoryUtil.memPutInt(ptr + 12L, texture);
+                MemoryUtil.memPutInt(ptr + 16L, lightAndData);
 
                 ptr += STRIDE;
             }
