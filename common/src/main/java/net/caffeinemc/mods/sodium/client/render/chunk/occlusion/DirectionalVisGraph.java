@@ -118,8 +118,7 @@ public class DirectionalVisGraph {
         stackPos[stackSize++] = (short) originIndex;
         stackDirs[0] = (byte) directionSet;
 
-        // the faces that we cannot move towards are the ones that cannot become visible because of teh perspective of the camera. This always includes the origin face.
-        int connectedFaces = GraphDirectionSet.of(~directionSet);
+        int connectedFaces = GraphDirectionSet.NONE;
 
         while (stackSize > 0) {
             int stackIndex = stackSize - 1;
