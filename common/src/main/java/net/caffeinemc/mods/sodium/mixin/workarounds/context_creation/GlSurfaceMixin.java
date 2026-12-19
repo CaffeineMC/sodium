@@ -41,7 +41,7 @@ public class GlSurfaceMixin {
         LOGGER.info(String.valueOf(Thread.currentThread()));
         long pWindow = Minecraft.getInstance().getWindow().handle();
 
-        if (RenderSystem.getDevice().getDeviceInfo().backendName().contains("OpenGL")) {
+        if (RenderSystem.getDevice().getDeviceInfo().backendName().equals("OpenGL")) {
             GlContextInfo context = GlContextInfo.create();
             LOGGER.info("OpenGL Vendor: {}", context.vendor());
             LOGGER.info("OpenGL Renderer: {}", context.renderer());
@@ -58,7 +58,7 @@ public class GlSurfaceMixin {
         doChecksOnce();
 
         // wglGetCurrentContext is only applicable on Windows
-        if (Util.getPlatform() != Util.OS.WINDOWS || !RenderSystem.getDevice().getDeviceInfo().backendName().contains("OpenGL")) {
+        if (Util.getPlatform() != Util.OS.WINDOWS || !RenderSystem.getDevice().getDeviceInfo().backendName().equals("OpenGL")) {
             return;
         }
 
