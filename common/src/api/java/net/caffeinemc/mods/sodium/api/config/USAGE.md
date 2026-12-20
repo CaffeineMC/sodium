@@ -51,53 +51,92 @@ Here's a summary of the features this config API provides:
 
 ## Getting Started
 
-### Dependency on Sodium's API
-
-Sodium publishes its api package on a maven repository that you can depend on in your buildscript. It needs `modImplementation` on Fabric 1.21.11, and `implementation` on Fabric 1.21.12+ and NeoForge 1.21.11+.
-
-Fabric:
-
-```groovy
-dependencies {
-    // ... other dependencies
-    
-    // using a tagged API build 
-    modImplementation "net.caffeinemc:sodium-fabric-api:0.8.0+mc1.21.11"
-    // OR using a snapshot build
-    modImplementation "net.caffeinemc:sodium-fabric-api:0.8.0-SNAPSHOT+mc1.21.11-pre3-build.773"
-}
-```
-
-NeoForge:
-
-```groovy
-dependencies {
-    // ... other dependencies
-    
-    // using a tagged API build 
-    implementation "net.caffeinemc:sodium-neoforge-api:0.8.0+mc1.21.11"
-    // OR using a snapshot build
-    implementation "net.caffeinemc:sodium-neoforge-api:0.8.0-SNAPSHOT+mc1.21.11-pre3-build.773"
-}
-```
-
-Make sure you have our Maven repository declared:
-
-```groovy
-maven {
-    name "CaffeineMC"
-    url "https://maven.caffeinemc.net/releases" // or /snapshots
-}
-```
-Kotlin:
-```kotlin
-maven {
-    name = "CaffeineMC"
-    url = uri("https://maven.caffeinemc.net/releases") // or /snapshots
-}
-```
-
-The Maven Repository has a web frontend that you can use to view the list of available versions: https://maven.caffeinemc.net
+>   ### Dependency on Sodium's API
+>
+>   Sodium publishes an API package in the CaffeineMC Maven repository. The Maven repository has a web frontend that you can use to view the list of available versions: https://maven.caffeinemc.net
+>
+>   1. Firstly, make sure you have the Maven repository declared in your Gradle build script (`build.gradle`):
+>
+>       ```gradle
+>       repositories {
+>           // ...
+>           maven {
+>               name "CaffeineMC"
+>               url "https://maven.caffeinemc.net/releases" // or /snapshots
+>           }
+>       }
+>       ```
+>
+>       <details>
+>       <summary>Kotlin build script (<code>build.gradle.kts</code>)</summary>
+>
+>       ```kotlin
+>       maven {
+>           // ...
+>           name = "CaffeineMC"
+>           url = uri("https://maven.caffeinemc.net/releases") // or /snapshots
+>       }
+>       ```
+>       </details>
+>
+>   2. Next, specify a version for the Sodium dependencies in `gradle.properties`:
+>
+>       ```properties
+>       # Use a tagged API build...
+>       sodium_version=0.9.4+mc26.4
+>       # ...or use a snapshot build.
+>       sodium_version=0.9.4-SNAPSHOT+mc26.4-build.1056
+>       ```
+>
+>   3. Now add both Sodium and Sodium API packages as dependencies of your mod in `build.gradle`:
+>
+>       ```gradle
+>       dependencies {
+>           // ...
+>           // Change "LOADER" to "fabric" or "neoforge".
+>           runtimeOnly("net.caffeinemc:sodium-LOADER:${sodium_version}")
+>           compileOnly("net.caffeinemc:sodium-LOADER-api:${sodium_version}")
+>       }
+>       ```
+>
+>       <details>
+>       <summary>Kotlin build script (<code>build.gradle.kts</code>)</summary>
+>
+>       ```kotlin
+>       dependencies {
+>           // ...
+>           // Change "LOADER" to "fabric" or "neoforge".
+>           runtimeOnly("net.caffeinemc:sodium-LOADER:${project.property("sodium_version")}")
+>           compileOnly("net.caffeinemc:sodium-LOADER-api:${project.property("sodium_version")}")
+>       }
+>       ```
+>       </details>
+>
+>       Using this configuration ensures you can only use classes that Sodium makes public and not internals. It also allows you to debug your mod both with or without Sodium installed – comment out the `runtimeOnly` line to debug without Sodium.
+>
+>   #### Minecraft pre-26.1
+>
+>   If you're developing a Fabric mod for a version of Minecraft that still requires symbol remapping, use `modRuntimeOnly` and `modCompileOnly` provided by Loom rather than `runtimeOnly` and `compileOnly`.
+>
+>   ```gradle
+>   dependencies {
+>       // ...
+>       modRuntimeOnly("net.caffeinemc:sodium-fabric:${sodium_version}")
+>       modCompileOnly("net.caffeinemc:sodium-fabric-api:${sodium_version}")
+>   }
+>   ```
+>
+>   <details>
+>   <summary>Kotlin build script (<code>build.gradle.kts</code>)</summary>
+>
+>   ```kotlin
+>   dependencies {
+>       // ...
+>       modRuntimeOnly("net.caffeinemc:sodium-fabric:${project.property("sodium_version")}")
+>       modCompileOnly("net.caffeinemc:sodium-fabric-api:${project.property("sodium_version")}")
+>   }
+>   ```
+>   </details>
 
 ### Creating an Entrypoint
 
