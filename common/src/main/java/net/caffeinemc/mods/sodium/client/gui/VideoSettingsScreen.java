@@ -65,7 +65,7 @@ public class VideoSettingsScreen extends Screen implements ScreenPromptable, Scr
     }
 
     private VideoSettingsScreen(Screen prevScreen, @Nullable OptionPage initiallyFocusedPage) {
-        super(Component.translatable("sodium.options.title"));
+        super(Component.literal("Sodium Renderer Settings"));
 
         this.prevScreen = prevScreen;
         this.initiallyFocusedPage = initiallyFocusedPage;
@@ -116,7 +116,7 @@ public class VideoSettingsScreen extends Screen implements ScreenPromptable, Scr
 
     private void openDonationPrompt(SodiumOptions options) {
         var prompt = new ScreenPrompt(this, DONATION_PROMPT_MESSAGE, ScreenPrompt.PROMPT_WIDTH, ScreenPrompt.PROMPT_HEIGHT,
-                new ScreenPrompt.Action(Component.translatable("sodium.donation.action"), this::openDonationPage));
+                new ScreenPrompt.Action(Component.literal("Buy us a coffee"), this::openDonationPage));
         prompt.setFocused(true);
 
         options.notifications.hasSeenDonationPrompt = true;
@@ -561,13 +561,15 @@ public class VideoSettingsScreen extends Screen implements ScreenPromptable, Scr
         return margin * 2 + iconSize;
     }
 
-    private static final List<FormattedText> DONATION_PROMPT_MESSAGE = List.of(
-            Component.translatable("sodium.donation.hello"),
-            Component.translatable("sodium.donation.intro", Component.literal("Sodium").withColor(0x27eb92)),
-            Component.translatable("sodium.donation.effort",
-                    Component.translatable("sodium.donation.hours").withColor(0xff6e00)),
-            Component.translatable("sodium.donation.support",
-                    Component.translatable("sodium.donation.coffee").withColor(0xed49ce)),
-            Component.translatable("sodium.donation.thanks")
-    );
+    private static final List<FormattedText> DONATION_PROMPT_MESSAGE;
+
+    static {
+        DONATION_PROMPT_MESSAGE = List.of(
+                FormattedText.composite(Component.literal("Hello!")),
+                FormattedText.composite(Component.literal("It seems that you've been enjoying "), Component.literal("Sodium").withColor(0x27eb92), Component.literal(", the powerful and open rendering optimization mod for Minecraft.")),
+                FormattedText.composite(Component.literal("Mods like these are complex. They require "), Component.literal("thousands of hours").withColor(0xff6e00), Component.literal(" of development, debugging, and tuning to create the experience that players have come to expect.")),
+                FormattedText.composite(Component.literal("If you'd like to show your token of appreciation, and support the development of our mod in the process, then consider "), Component.literal("buying us a coffee").withColor(0xed49ce), Component.literal(".")),
+                FormattedText.composite(Component.literal("And thanks again for using our mod! We hope it helps you (and your computer.)"))
+        );
+    }
 }

@@ -34,15 +34,13 @@ public class ScreenPrompt implements GuiEventListener, Renderable {
 
     private FlatButtonWidget closeButton, actionButton;
 
-    private final int width, minimumHeight;
-    private int height;
+    private final int width, height;
 
     public ScreenPrompt(ScreenPromptable parent, List<FormattedText> text, int width, int height, Action action) {
         this.parent = parent;
         this.text = text;
 
         this.width = width;
-        this.minimumHeight = height;
         this.height = height;
 
         this.action = action;
@@ -51,17 +49,6 @@ public class ScreenPrompt implements GuiEventListener, Renderable {
     public void init() {
         var parentDimensions = this.parent.getDimensions();
 
-        // Translations and resource-pack fonts can change the number of wrapped lines.
-        var font = Minecraft.getInstance().font;
-        int textMaxWidth = this.width - Layout.INNER_MARGIN * 2;
-        int textHeight = 0;
-        for (var paragraph : this.text) {
-            textHeight += font.split(paragraph, textMaxWidth).size() * (font.lineHeight + Layout.TEXT_LINE_SPACING);
-            textHeight += Layout.TEXT_PARAGRAPH_SPACING;
-        }
-        this.height = Math.max(this.minimumHeight,
-                Layout.INNER_MARGIN + textHeight + Layout.BUTTON_SHORT + BUTTON_MARGIN);
-
         int boxX = parentDimensions.getCenterX() - (this.width / 2);
         int boxY = parentDimensions.getCenterY() - (this.height / 2);
 
@@ -69,7 +56,7 @@ public class ScreenPrompt implements GuiEventListener, Renderable {
         int closeX = (boxX + this.width) - CLOSE_BUTTON_WIDTH - BUTTON_MARGIN;
         int actionX = closeX - ACTION_BUTTON_WIDTH - BUTTON_MARGIN;
 
-        this.closeButton = new FlatButtonWidget(new Dim2i(closeX, buttonY, CLOSE_BUTTON_WIDTH, Layout.BUTTON_SHORT), Component.translatable("sodium.options.buttons.close"), this::close, true, false, PROMPT_THEME);
+        this.closeButton = new FlatButtonWidget(new Dim2i(closeX, buttonY, CLOSE_BUTTON_WIDTH, Layout.BUTTON_SHORT), Component.literal("Close"), this::close, true, false, PROMPT_THEME);
 
         this.actionButton = new FlatButtonWidget(new Dim2i(actionX, buttonY, ACTION_BUTTON_WIDTH, Layout.BUTTON_SHORT), this.action.label, this::runAction, true, false, PROMPT_THEME);
     }

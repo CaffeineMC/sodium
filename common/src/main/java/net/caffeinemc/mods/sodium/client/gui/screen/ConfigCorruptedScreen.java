@@ -46,7 +46,7 @@ public class ConfigCorruptedScreen extends Screen {
             Minecraft.getInstance().gui.setScreen(this.nextScreen.apply(this.prevScreen));
         }).bounds(this.width - SCREEN_PADDING - BUTTON_WIDTH, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT).build());
 
-        this.addRenderableWidget(Button.builder(Component.translatable("sodium.options.buttons.go_back"), (btn) -> {
+        this.addRenderableWidget(Button.builder(Component.literal("Go back"), (btn) -> {
             Minecraft.getInstance().gui.setScreen(this.prevScreen);
         }).bounds(SCREEN_PADDING, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT).build());
     }
@@ -55,7 +55,7 @@ public class ConfigCorruptedScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         super.extractRenderState(graphics);
 
-        graphics.text(this.font, Component.translatable("sodium.console.corrupt_config.renderer"), 32, 32, Colors.FOREGROUND);
+        graphics.text(this.font, Component.literal("Sodium Renderer"), 32, 32, Colors.FOREGROUND);
         graphics.text(this.font, Component.translatable("sodium.console.corrupt_config.message.title"), 32, 48, 0xFFFF0000);
 
         var lines = Arrays.stream(Component.translatable("sodium.console.corrupt_config.message.body").getString().split("\n"))

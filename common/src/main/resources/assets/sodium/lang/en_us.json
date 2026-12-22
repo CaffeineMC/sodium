@@ -105,18 +105,5 @@
   "sodium.console.corrupt_config.message.body": "A problem occurred while trying to load the configuration file. This\ncan happen when the file has been corrupted on disk, or when trying\nto manually edit the file by hand.\n\nIf you continue, the configuration file will be reset back to known-good\ndefaults, and you will lose any changes that have since been made to your\nVideo Settings.\n\nMore information about the error can be found in the log file.",
   "sodium.options.search": "Search",
   "sodium.options.search.hint": "Search...",
-  "sodium.options.open_external_page_button" : "Open",
-  "sodium.options.title": "Sodium Renderer Settings",
-  "sodium.options.graphics_api.prefer_vulkan": "Prefer Vulkan",
-  "sodium.options.buttons.close": "Close",
-  "sodium.options.buttons.go_back": "Go back",
-  "sodium.console.corrupt_config.renderer": "Sodium Renderer",
-  "sodium.donation.hello": "Hello!",
-  "sodium.donation.intro": "It seems that you've been enjoying %s, the powerful and open rendering optimization mod for Minecraft.",
-  "sodium.donation.effort": "Mods like these are complex. They require %s of development, debugging, and tuning to create the experience that players have come to expect.",
-  "sodium.donation.hours": "thousands of hours",
-  "sodium.donation.support": "If you'd like to show your token of appreciation, and support the development of our mod in the process, then consider %s.",
-  "sodium.donation.coffee": "buying us a coffee",
-  "sodium.donation.thanks": "And thanks again for using our mod! We hope it helps you (and your computer.)",
-  "sodium.donation.action": "Buy us a coffee"
+  "sodium.options.open_external_page_button" : "Open"
 }
