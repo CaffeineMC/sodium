@@ -265,7 +265,8 @@ public class SodiumConfigBuilder implements ConfigEntryPoint {
                         .setElementNameProvider(EnumOptionBuilder.nameProviderFrom(
                                 Component.translatable("options.graphicsApi.default"),
                                 Component.translatable("options.graphicsApi.opengl"),
-                                Component.translatable("options.graphicsApi.vulkanNonExperimental"))) // For 26.4 and above, below 26.4 use options.graphicsApi.vulkan
+                                // For 26.4 and above, below 26.4 use options.graphicsApi.vulkan
+                                Component.translatable("options.graphicsApi.vulkanNonExperimental")))
                         .setFlags(OptionFlag.REQUIRES_GAME_RESTART));
 
         if (MacosUtil.IS_MACOS) {
